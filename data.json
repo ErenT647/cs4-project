@@ -1,0 +1,16 @@
+{
+    "scoreboard": {
+        "path": "",
+        "divisions": ["Novice", "Advanced"]
+    },
+
+    "team_data": {
+        "path": "", 
+        "teams": 130
+    },
+
+    "google_info": {
+        "username": "",
+        "password": ""
+    }
+}
