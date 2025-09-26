@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 import csv
 import os
 
-data = json.load(open("~/data.json", 'r'))
+data = json.load(open("./data.json", 'r'))
 divisions = data["scoreboard"]["divisions"]
 
 '''
@@ -50,14 +50,14 @@ class ScoreData:
         return 60*solved - 5*wrong
 
     def get_score(self, team):
-        for node in score_data.find('contestStandings').find('teamStandings'):
+        for node in self.score_data.find('contestStandings').find('teamStandings'):
             if node.find('teamName').text == team:
                 return self.score_team(node), True
         print('Team does not exist. Please try again.')
         return None, False
     
     def add_solve(self, team, diff):
-        for node in score_data.find('contestStandings').find('teamStandings'):
+        for node in self.score_data.find('contestStandings').find('teamStandings'):
             if node.find('teamName').text == team:
                 x = int(node.find('solved').text)
                 node.find('solved').text = str(x+diff)
@@ -72,16 +72,16 @@ class ScoreData:
                 print(f"{team} is not defined.")
 
     def unsolved_problems(self):
-        for node in score_data.find('standingsHeader').findall('problem'):
+        for node in self.score_data.find('standingsHeader').findall('problem'):
             x = int(node.find('numberSolved').text)
-            if x <= 3:
+            if x > 3:
                 continue
             print(f"{node.find('title').text} open for clarifications:\n Number Solved: {x}\n Attempts: {node.find('attempts').text}\n")
     
     def sort_scores(self):
         novice = []
         advanced = []
-        for node in score_data.find('contestStandings').find('teamStandings'):
+        for node in self.score_data.find('contestStandings').find('teamStandings'):
             correct = node.find('solved')
             wrong = int(node.find('attempts').text) - correct
             name = node.find('teamName').text
@@ -119,9 +119,11 @@ class ScoreData:
             cnt += 1
 
         writer.writerows(output)
-            
-score_data = ScoreData()
 
+scores = ScoreData()
+scores.initialize()
+scores.unsolved_problems()
+exit()
 parser = argparse.ArgumentParser(
     prog = 'Scoreboard Handler for PC^2',
     description = 'Handles changing, sorting, and uploading scoreboard data for PC^2 contests.'
@@ -131,7 +133,6 @@ parser = argparse.ArgumentParser(
 def main():
     main()
 
-main()
-with open('~/data.json', 'w') as dump_file:
+with open('./data.json', 'w') as dump_file:
     json.dump(data, dump_file)
 
